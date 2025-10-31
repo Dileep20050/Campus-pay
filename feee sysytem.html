@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Pay Unified Payment Portal</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      background-color: #ffffff; /* white background */
+    }
+
+    /* LOGIN PAGE */
+    #login-page {
+      display: flex;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+      background-color: #ffffff;
+    }
+    .login-container {
+      display: flex;
+      background-color: #fff;
+      border-radius: 15px;
+      overflow: hidden;
+      width: 900px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    .login-left {
+      flex: 1;
+      background-color: #c0392b; /* dark red */
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+      text-align: center;
+    }
+    .login-left h2 {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+    .login-right {
+      flex: 1;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .login-right h1 {
+      color: #c0392b;
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+    input {
+      width: 80%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      background-color: #c0392b;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #a93226;
+    }
+    .captcha {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .captcha-box {
+      background-color: #fdecea;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-weight: bold;
+      color: #c0392b;
+    }
+
+    /* DASHBOARD PAGE */
+    #dashboard {
+      display: none;
+      height: 100vh;
+      display: flex;
+    }
+    .sidebar {
+      width: 220px;
+      background-color: #c0392b; /* red sidebar */
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding-top: 20px;
+    }
+    .sidebar button {
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 15px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      color: white;
+      transition: background-color 0.3s;
+    }
+    .sidebar button:hover,
+    .sidebar button.active {
+      background-color: #e74c3c;
+      color: white;
+    }
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff; /* main content white */
+    }
+    .header {
+      background-color: #c0392b; /* red header */
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logout {
+      background: white;
+      color: #c0392b;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .logout:hover {
+      background-color: #fdecea;
+    }
+    .content {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+    .message {
+      margin-top: 20px;
+      background-color: #fdecea;
+      border-radius: 6px;
+      padding: 15px;
+      color: #c0392b;
+      display: inline-block;
+    }
+
+    /* TABLE STYLE */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: left;
+    }
+    thead {
+      background-color: #c0392b;
+      color: white;
+    }
+    tbody tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    tbody tr:hover {
+      background-color: #fdecea;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- LOGIN PAGE -->
+  <div id="login-page">
+    <div class="login-container">
+      <div class="login-left">
+        <h2>Pay your fees<br />Easily and Efficiently</h2>
+        <img src="https://upload.wikimedia.org/wikipedia/en/3/3a/GITAM_logo.png" alt="GITAM" width="120" />
+      </div>
+      <div class="login-right">
+        <h1>Campus Pay</h1>
+        <input type="text" id="regno" placeholder="Registration no./Emp ID." />
+        <input type="text" id="mobile" placeholder="Parent/Employee mobile" />
+        <div class="captcha">
+          <div class="captcha-box" id="captcha-box"></div>
+          <button type="button" onclick="generateCaptcha()">↻</button>
+          <input type="text" id="captcha-input" placeholder="Captcha" />
+        </div>
+        <button onclick="login()">LOGIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard">
+    <div class="sidebar">
+      <button class="active" onclick="showContent('Profile')">Profile</button>
+      <button onclick="showContent('Payment history')">Payment history</button>
+      <button onclick="showContent('Tuition fee')">Tuition fee</button>
+      <button onclick="showContent('Hostel fee')">Hostel fee</button>
+      <button onclick="showContent('Training & Placement')">Training & Placement</button>
+      <button onclick="showContent('Bus fee')">Bus fee</button>
+      <button onclick="showContent('Misc fee')">Misc fee</button>
+      <button onclick="showContent('Library fee')">Library fee</button>
+    </div>
+
+    <div class="main-content">
+      <div class="header">
+        <div>
+          Welcome, <strong id="student-name"></strong> |
+          Date: <span id="date"></span>
+        </div>
+        <button class="logout" onclick="logout()">Logout</button>
+      </div>
+
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+
+  <script>
+    let num1, num2;
+    let studentData = {};
+
+    function generateCaptcha() {
+      num1 = Math.floor(Math.random() * 9) + 1;
+      num2 = Math.floor(Math.random() * 9) + 1;
+      document.getElementById("captcha-box").textContent = `${num1} + ${num2}`;
+    }
+
+    function login() {
+      const regno = document.getElementById("regno").value.trim();
+      const mobile = document.getElementById("mobile").value.trim();
+      const captchaInput = document.getElementById("captcha-input").value.trim();
+      const correct = num1 + num2;
+
+      if (!regno || !mobile || !captchaInput) {
+        alert("Please fill in all fields!");
+        return;
+      }
+
+      if (parseInt(captchaInput) !== correct) {
+        alert("Incorrect captcha! Try again.");
+        generateCaptcha();
+        return;
+      }
+
+      studentData = {
+        regno,
+        name: "Dilip Dharmavarapu",
+        section: "CSE-A",
+        class: "3rd Year B.Tech",
+        tuitionFee: 45000,
+        paymentHistory: []
+      };
+
+      document.getElementById("login-page").style.display = "none";
+      document.getElementById("dashboard").style.display = "flex";
+      document.getElementById("student-name").textContent = regno.toUpperCase();
+      document.getElementById("date").textContent = new Date().toLocaleString();
+      showContent("Profile");
+    }
+
+    function logout() {
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("login-page").style.display = "flex";
+      document.getElementById("regno").value = "";
+      document.getElementById("mobile").value = "";
+      document.getElementById("captcha-input").value = "";
+      generateCaptcha();
+    }
+
+    function showContent(section) {
+      const buttons = document.querySelectorAll(".sidebar button");
+      buttons.forEach(b => b.classList.remove("active"));
+      event.target.classList.add("active");
+
+      const contentDiv = document.getElementById("content");
+
+      if (section === "Profile") {
+        contentDiv.innerHTML = `
+          <h2>Student Profile</h2>
+          <p><strong>Registration No:</strong> ${studentData.regno}</p>
+          <p><strong>Name:</strong> ${studentData.name}</p>
+          <p><strong>Section:</strong> ${studentData.section}</p>
+          <p><strong>Class:</strong> ${studentData.class}</p>
+        `;
+      } 
+      else if (section === "Payment history") {
+        if (studentData.paymentHistory.length === 0) {
+          contentDiv.innerHTML = `<h2>Payment History</h2><div class="message">No payments made yet.</div>`;
+          return;
+        }
+        let tableHTML = `
+          <h2>Payment History</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Fee Type</th>
+                <th>Amount (₹)</th>
+                <th>Payment Method</th>
+                <th>Reg No</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${studentData.paymentHistory.map(item => `
+                <tr>
+                  <td>${item.date}</td>
+                  <td>${item.type}</td>
+                  <td>${item.amount}</td>
+                  <td>${item.method}</td>
+                  <td>${studentData.regno}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        contentDiv.innerHTML = tableHTML;
+      } 
+      else if (section === "Tuition fee") {
+        if (studentData.tuitionFee <= 0) {
+          contentDiv.innerHTML = `
+            <h2>Tuition Fee</h2>
+            <div class="message">All tuition fees are paid!</div>
+          `;
+        } else {
+          contentDiv.innerHTML = `
+            <h2>Tuition Fee</h2>
+            <div class="message">Outstanding Tuition Fee: ₹${studentData.tuitionFee}</div>
+            <h3 style="margin-top:20px;">Enter amount to pay:</h3>
+            <input type="number" id="payAmount" placeholder="Enter amount (max ₹${studentData.tuitionFee})"/>
+            <h3 style="margin-top:20px;">Choose a payment method:</h3>
+            <button onclick="makePartialPayment('PhonePe')">PhonePe</button>
+            <button onclick="makePartialPayment('Paytm')">Paytm</button>
+            <button onclick="makePartialPayment('Credit Card')">Credit Card</button>
+            <button onclick="makePartialPayment('Debit Card')">Debit Card</button>
+            <button onclick="makePartialPayment('UPI')">Other UPI</button>
+          `;
+        }
+      } 
+      else {
+        contentDiv.innerHTML = `<h2>${section}</h2><div class="message">There are no outstanding ${section.toLowerCase()}s.</div>`;
+      }
+    }
+
+    function makePartialPayment(method){
+      const payAmount = parseInt(document.getElementById("payAmount").value);
+      if(!payAmount || payAmount <= 0){
+        alert("Enter a valid amount!");
+        return;
+      }
+      if(payAmount > studentData.tuitionFee){
+        alert(`You cannot pay more than the outstanding fee ₹${studentData.tuitionFee}`);
+        return;
+      }
+
+      studentData.tuitionFee -= payAmount;
+      studentData.paymentHistory.push({
+        date: new Date().toLocaleDateString(),
+        type: "Tuition Fee",
+        amount: payAmount,
+        method
+      });
+
+      alert(`✅ Payment successful! ₹${payAmount} paid via ${method}`);
+      if(studentData.tuitionFee === 0){
+        showContent("Payment history");
+      } else {
+        showContent("Tuition fee");
+      }
+    }
+
+    generateCaptcha();
+  </script>
+</body>
+</html>
